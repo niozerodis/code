@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>終極密碼多人遊戲</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding-top: 50px; background: #f0f2f5; }
+        .container { background: white; padding: 20px; border-radius: 10px; display: inline-block; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .range { font-size: 2em; color: #ff4757; margin: 20px 0; }
+        input { padding: 10px; font-size: 1.2em; width: 80px; }
+        button { padding: 10px 20px; font-size: 1.2em; cursor: pointer; background: #2ed573; border: none; color: white; border-radius: 5px; }
+        #msg { margin-top: 20px; color: #57606f; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>終極密碼</h1>
+        <div class="range"><span id="min">1</span> ~ <span id="max">100</span></div>
+        <input type="number" id="guessInput" placeholder="??">
+        <button onclick="sendGuess()">猜！</button>
+        <div id="msg">載入中...</div>
+        <br>
+        <button style="background:#1e90ff;" onclick="initGame()">重開一局</button>
+    </div>
+
+    <script>
+        // 請替換成你從 GAS 部署後拿到的網址
+        const API_URL = "你的_GAS_網頁應用程式網址";
+
+        async function initGame() {
+            document.getElementById('msg').innerText = "初始化遊戲中...";
+            const res = await fetch(`${API_URL}?action=init`);
+            const data = await res.json();
+            updateUI(data.min, data.max, "遊戲開始！請猜一個數字");
+        }
+
+        async function sendGuess() {
+            const num = document.getElementById('guessInput').value;
+            if(!num) return;
+            
+            document.getElementById('msg').innerText = "傳送中...";
+            const res = await fetch(`${API_URL}?action=guess&number=${num}`);
+            const data = await res.json();
+            
+            if(data.win) {
+                updateUI(data.ans, data.ans, data.msg);
+                alert("Boom! 答案就是 " + data.ans);
+            } else {
+                updateUI(data.min || document.getElementById('min').innerText, 
+                         data.max || document.getElementById('max').innerText, 
+                         data.msg);
+            }
+            document.getElementById('guessInput').value = "";
+        }
+
+        function updateUI(min, max, msg) {
+            document.getElementById('min').innerText = min;
+            document.getElementById('max').innerText = max;
+            document.getElementById('msg').innerText = msg;
+        }
+
+        initGame(); // 網頁載入時自動初始化
+    </script>
+</body>
+</html>
